@@ -1,0 +1,292 @@
+/* ================================================================
+   ASTRAL ARCHITECT — Clockwork Windowway Puzzle v4
+   ================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Share+Tech+Mono&family=VT323&display=swap');
+
+/* ── DESIGN TOKENS ── */
+:root {
+    --void:      #06040f;
+    --gold:      #c9a84c;
+    --gold-glow: rgba(201,168,76,0.4);
+    --cyan:      #00f5ff;
+    --crimson:   #ff2244;
+    --ice:       #a8d8f0;
+    --panel:     rgba(6,4,20,0.85);
+    --border:    rgba(201,168,76,0.3);
+    --pad:       38px;
+    --panel-w:   330px;
+}
+
+/* ── BASE ── */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100vw;height:100vh;overflow:hidden;background:var(--void)}
+body{font-family:'Share Tech Mono',monospace;color:#cfc9b0}
+
+/* ================================================================
+   ATMOSPHERIC LAYERS
+================================================================ */
+#void-bg{
+    position:fixed;inset:0;z-index:0;
+    background: radial-gradient(ellipse 90% 70% at 50% 45%, #120932 0%, #06040f 72%);
+}
+#void-bg::after{
+    content:'';position:absolute;inset:0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity:0.045;mix-blend-mode:screen;
+}
+#arcane-canvas{position:fixed;inset:0;z-index:2;pointer-events:none}
+#scanlines{
+    position:fixed;inset:0;z-index:3;pointer-events:none;
+    background:repeating-linear-gradient(0deg,transparent 0,transparent 2px,rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 4px);
+}
+#ambient-bleed{position:fixed;inset:0;z-index:1;pointer-events:none;transition:background 1.4s ease}
+
+/* Screen Shake Effect for Failure */
+@keyframes screenShake {
+    0% { transform: translate(0, 0); }
+    20% { transform: translate(-10px, 8px); }
+    40% { transform: translate(12px, -6px); }
+    60% { transform: translate(-8px, -12px); }
+    80% { transform: translate(10px, 10px); }
+    100% { transform: translate(0, 0); }
+}
+.shake { animation: screenShake 0.3s cubic-bezier(.36,.07,.19,.97) both; }
+
+/* ================================================================
+   THE CLOCKWORK WINDOWWAY
+================================================================ */
+#windowway-container {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 300px;
+    height: 300px;
+    z-index: 10;
+    pointer-events: auto; 
+}
+
+/* Base ring class */
+.puzzle-ring, #core-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform-origin: center center;
+    cursor: grab;
+}
+.puzzle-ring:active { cursor: grabbing; }
+
+/* Z-INDEX STACKING */
+#ring-bolt { z-index: 1; }
+#ring-passcode { z-index: 2; }
+#ring-directional { z-index: 3; transition: filter 0.4s ease; }
+#core-frame { z-index: 4; pointer-events: none; }
+
+/* SHIELD vs ACCEPT GLOW */
+#ring-directional.mode-accept { filter: drop-shadow(0 0 12px rgba(201,168,76,0.6)); }
+#ring-directional.mode-shield {
+    filter: drop-shadow(0 0 18px rgba(255,34,68,0.8));
+    animation: shieldPulse 1.5s infinite alternate;
+}
+@keyframes shieldPulse {
+    from { filter: drop-shadow(0 0 12px rgba(255,34,68,0.5)); }
+    to { filter: drop-shadow(0 0 25px rgba(255,34,68,1.0)); }
+}
+
+/* Sparks Layer */
+#spark-container { position: absolute; inset: -20px; z-index: 5; pointer-events: none; }
+.electric-spark {
+    position: absolute; width: 2px; height: 15px;
+    background: var(--cyan); box-shadow: 0 0 8px var(--cyan), 0 0 15px #fff;
+    border-radius: 50%; opacity: 0; transform-origin: center;
+}
+.spark-fire { animation: sparkFlash 0.3s ease-out; }
+.spark-fizzle { background: var(--crimson); box-shadow: 0 0 5px var(--crimson); animation: fizzleFlash 0.4s ease-out; }
+
+@keyframes sparkFlash {
+    0% { opacity: 0; transform: scaleY(0) translateY(0); }
+    30% { opacity: 1; transform: scaleY(1.5) translateY(-5px); }
+    100% { opacity: 0; transform: scaleY(0) translateY(-10px); }
+}
+@keyframes fizzleFlash {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 0.5; }
+}
+
+/* Passcode Icons and Procedural Sigils */
+.sigil {
+  font-family: 'Noto Sans Symbols', 'Segoe UI Symbol', sans-serif;
+  opacity: 0.5;
+  transition: opacity 0.3s ease, filter 0.3s ease;
+  filter: drop-shadow(0 0 0px gold);
+  user-select: none; fill: #cfc9b0;
+}
+
+.sigil.at-north {
+  opacity: 1.0;
+  filter: drop-shadow(0 0 8px #c9a84c) drop-shadow(0 0 16px #c9a84c);
+}
+
+/* Alignment Gems */
+.align-gem { transition: fill 0.3s ease, filter 0.3s ease; }
+.align-gem.active { fill: var(--gold); filter: drop-shadow(0 0 8px var(--gold)); }
+
+/* ================================================================
+   PORTAL REVEAL MASK & EFFECTS
+================================================================ */
+#portal-view-mask {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 250px;
+    height: 250px;
+    border-radius: 50%;
+    z-index: 0;
+    clip-path: circle(0% at 50% 50%);
+    transition: clip-path 2.5s cubic-bezier(0.19, 1, 0.22, 1);
+    background-size: cover;
+    background-position: center;
+}
+
+/* Fish Eye + Chromatic Aberration via CSS Drop-Shadow/Scale tricks */
+#portal-view-mask.open {
+    clip-path: circle(50% at 50% 50%);
+    box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.9), 
+                inset 0 0 20px rgba(0, 245, 255, 0.3);
+    animation: parallaxBreathing 10s ease-in-out infinite;
+}
+
+#portal-view-mask::after {
+    /* Simulated Chromatic Aberration */
+    content: '';
+    position: absolute; inset: 0; border-radius: 50%;
+    box-shadow: inset 4px 0 10px rgba(255,34,68,0.5), inset -4px 0 10px rgba(0,245,255,0.5);
+    pointer-events: none;
+}
+
+@keyframes parallaxBreathing {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -50%) scale(1.05); }
+}
+
+/* Portal Rim Strands */
+#portal-rim-strands {
+    position: absolute; inset: 0; z-index: 6; pointer-events: none;
+    border-radius: 50%; border: 3px solid transparent;
+    transition: border-color 1s;
+}
+#portal-rim-strands.open {
+    border-top-color: var(--cyan);
+    border-right-color: var(--gold);
+    border-bottom-color: #aa00ff; /* violet */
+    border-left-color: transparent;
+    animation: rimSpin 2s linear infinite;
+    filter: drop-shadow(0 0 10px var(--cyan));
+}
+@keyframes rimSpin { to { transform: rotate(360deg); } }
+
+/* Seal / Splatter Animation Container */
+#seal-container { position: absolute; inset: -50px; z-index: 20; pointer-events: none; }
+.splatter {
+    position: absolute; width: 100%; height: 100%;
+    background: radial-gradient(circle, var(--crimson) 0%, transparent 60%);
+    opacity: 0; animation: splatterFade 0.6s ease-out;
+}
+@keyframes splatterFade {
+    0% { opacity: 0.8; transform: scale(0.5); }
+    100% { opacity: 0; transform: scale(1.5); }
+}
+
+/* ================================================================
+   INK RESERVOIR BUTTON
+================================================================ */
+#ink-button {
+    position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%);
+    z-index: 100; background: var(--panel); border: 1px solid var(--gold);
+    color: var(--gold); padding: 12px 30px; font-family: 'Cinzel', serif;
+    font-weight: 700; font-size: 1.1rem; cursor: pointer;
+    backdrop-filter: blur(10px); border-radius: 4px;
+    box-shadow: 0 0 15px rgba(201, 168, 76, 0.15); transition: all 0.3s ease;
+    pointer-events: auto;
+}
+#ink-button:hover { background: rgba(201, 168, 76, 0.15); box-shadow: 0 0 25px rgba(201, 168, 76, 0.4); }
+#ink-button:active { transform: translate(-50%, 2px); }
+.ink-icon { margin-right: 8px; font-size: 1.2rem; }
+
+/* ================================================================
+   HOLOGRAPHIC UI GRID
+================================================================ */
+#ui-root{
+    position:fixed;inset:0;z-index:50;pointer-events:none;
+    display:grid; grid-template-areas:"header . ." "left . ." "left . mirror";
+    grid-template-columns:var(--panel-w) 1fr 296px; grid-template-rows:auto 1fr auto;
+    padding:var(--pad);
+}
+#identity-zone{grid-area:header;pointer-events:auto;margin-bottom:32px}
+#main-title{
+    font-family:'Cinzel',serif;font-size:2.7rem;font-weight:900;
+    color:var(--gold);letter-spacing:5px; text-shadow:0 0 30px var(--gold-glow);
+    position:relative;line-height:1;
+}
+.sub-title{
+    font-family:'VT323',monospace;font-size:1.05rem;
+    color:rgba(201,168,76,0.45);letter-spacing:3px;margin-top:6px;
+}
+#left-stack{grid-area:left;display:flex;flex-direction:column;gap:22px;align-self:center;pointer-events:auto}
+.glass-panel{
+    background:var(--panel); backdrop-filter:blur(22px);
+    border:1px solid var(--border); border-radius:2px;
+    padding:22px 24px; position:relative; overflow:hidden;
+    box-shadow:0 0 50px rgba(0,0,0,0.85),inset 0 0 20px rgba(201,168,76,0.03);
+}
+.shimmer-bar{
+    position:absolute;top:0;left:-110%;width:110%;height:1.5px;
+    background:linear-gradient(90deg,transparent 0%,rgba(201,168,76,.55) 50%,transparent 100%);
+    animation:shimmerRun 4s linear infinite; pointer-events:none;
+}
+@keyframes shimmerRun{0%{left:-110%}100%{left:100%}}
+.stat-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.stat-row:last-child{margin-bottom:0}
+.stat-row.col{flex-direction:column;align-items:flex-start;gap:6px}
+.stat-label{font-family:'Share Tech Mono';font-size:.6rem;color:rgba(201,168,76,.5);letter-spacing:2.5px;white-space:nowrap}
+.stat-val{font-family:'Cinzel',serif;font-size:1.25rem;font-weight:700;color:var(--gold);transition:color .5s,text-shadow .5s}
+#mana-wave{display:block;width:100%;height:38px;border-radius:2px; box-shadow: 0 0 10px rgba(0,0,0,0.5) inset;}
+.panel-header{ display:block;font-family:'Share Tech Mono';font-size:.6rem; color:rgba(201,168,76,.5);letter-spacing:2.5px;margin-bottom:14px; }
+.cmd-list{display:flex;flex-direction:column;gap:13px}
+.cmd-item{
+    display:flex;align-items:center;gap:11px;padding:7px 10px;
+    opacity:.85;border:1px solid var(--gold); border-radius:1px;
+    position:relative;overflow:hidden; box-shadow:0 0 18px rgba(201,168,76,.15);
+}
+.cmd-pip{width:4px;height:16px;border-radius:3px;background:var(--pip,var(--gold));box-shadow:0 0 10px var(--pip,var(--gold));flex-shrink:0}
+.cmd-gesture{font-family:'Share Tech Mono';font-size:.72rem;letter-spacing:2px;flex:1;color:#cfc9b0}
+.cmd-realm{font-family:'Cinzel',serif;font-size:.85rem;font-weight:700}
+
+/* ── MAGIC MIRROR ── */
+#mirror-zone{grid-area:mirror;justify-self:end;align-self:end;pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:7px}
+#mirror-frame{
+    width:268px;aspect-ratio:4/3; border:2px solid var(--gold);
+    border-radius:50% 50% 5px 5px; overflow:hidden;position:relative; box-shadow:0 0 45px var(--gold-glow);
+}
+.orn{position:absolute;color:var(--gold);font-size:.9rem;text-shadow:0 0 8px var(--gold);z-index:2}
+.tl{top:8px;left:10px}.tr{top:8px;right:10px}.bl{bottom:8px;left:10px}.br{bottom:8px;right:10px}
+#webcam{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.75;filter:sepia(.4) brightness(.85)}
+#track-canvas{position:absolute;top:0;left:0;width:100%;height:100%;filter:drop-shadow(0 0 4px var(--gold))}
+#mirror-label{font-family:'Share Tech Mono';font-size:.6rem;color:rgba(201,168,76,.35);letter-spacing:3.5px}
+
+/* ================================================================
+   LOADING
+================================================================ */
+#loading-screen{
+    position:fixed;inset:0;z-index:9999; background:var(--void);
+    display:flex;flex-direction:column;justify-content:center;align-items:center;gap:28px;
+}
+.load-sigil{width:90px;height:90px;filter:drop-shadow(0 0 18px var(--gold))}
+.load-label{
+    font-family:'VT323',monospace;font-size:1.35rem; color:var(--gold);
+    letter-spacing:4px; animation:blink 1.6s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.35}}
