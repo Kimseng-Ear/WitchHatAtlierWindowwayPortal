@@ -37,8 +37,21 @@
     <div id="portal-view-mask"></div>
     <div id="portal-rim-strands"></div>
 
-    <!-- Outer Bolt Ring (Power Layer) -->
-    <div id="ring-bolt" class="puzzle-ring">
+    <!-- Layer 1: Void Center -->
+    <div id="void-center" style="position: absolute; inset: 0; z-index: 1; pointer-events: none;">
+        <svg viewBox="0 0 300 300">
+            <defs>
+                <filter id="ink-blot" x="-10%" y="-10%" width="120%" height="120%">
+                    <feTurbulence type="fractalNoise" baseFrequency="0.4" numOctaves="3" result="noise"/>
+                    <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+                </filter>
+            </defs>
+            <circle cx="150" cy="150" r="52.5" fill="#000" filter="url(#ink-blot)"/>
+        </svg>
+    </div>
+
+    <!-- Layer 2: Outer Bolt Ring (Power Layer) -->
+    <div id="ring-bolt" class="puzzle-ring" style="z-index: 2;">
         <svg viewBox="0 0 300 300" id="svg-bolt-layer">
             <circle cx="150" cy="150" r="118.5" fill="none" stroke="#ff4500" stroke-width="2" opacity="0.8"/>
             <g id="bolt-teeth-group" fill="#ff4500" opacity="0.8"></g>
@@ -46,36 +59,28 @@
     </div>
 
     <!-- Alignment Spark Container -->
-    <div id="spark-container"></div>
+    <div id="spark-container" style="z-index: 6;"></div>
 
-    <!-- Passcode Ring (Address Layer) -->
-    <div id="ring-passcode" class="puzzle-ring">
+    <!-- Layer 3: Passcode Ring (Address Layer) -->
+    <div id="ring-passcode" class="puzzle-ring" style="z-index: 3;">
         <svg viewBox="0 0 300 300" id="svg-passcode-layer">
             <!-- Thick, wide band -->
             <circle cx="150" cy="150" r="87" fill="none" stroke="#c9a84c" stroke-width="45" opacity="0.10"/>
-            <!-- Container for procedural background runes -->
             <g id="passcode-bg-runes" fill="#c9a84c" opacity="0.3"></g>
-            
-            <!-- 5 Main Target Icons -->
-            <text x="150" y="71" text-anchor="middle" class="passcode-icon" id="icon-shell">🐚</text>
-            <text x="225" y="125" text-anchor="middle" class="passcode-icon" id="icon-eye">👁️</text>
-            <text x="196" y="214" text-anchor="middle" class="passcode-icon" id="icon-mountain">⛰️</text>
-            <text x="104" y="214" text-anchor="middle" class="passcode-icon" id="icon-fire">🔥</text>
-            <text x="75" y="125" text-anchor="middle" class="passcode-icon" id="icon-void">🌌</text>
+            <g id="passcode-sigils-group"></g>
         </svg>
     </div>
 
-    <!-- Inner Directional Ring (Suction Layer) -->
-    <div id="ring-directional" class="puzzle-ring">
+    <!-- Layer 4: Inner Directional Ring (Suction Layer) -->
+    <div id="ring-directional" class="puzzle-ring" style="z-index: 4;">
         <svg viewBox="0 0 300 300" id="svg-directional">
             <circle id="directional-base" cx="150" cy="150" r="58.5" fill="none" stroke="#c9a84c" stroke-width="2"/>
-            <!-- Container for procedural repeating chevrons -->
             <g id="dir-arrows-group" fill="#c9a84c"></g>
         </svg>
     </div>
 
-    <!-- Core Frame (The Stone Border Grip Layer) -->
-    <div id="core-frame" style="pointer-events: none;">
+    <!-- Layer 5: Core Frame (The Stone Border Grip Layer) -->
+    <div id="core-frame" style="pointer-events: none; z-index: 5;">
         <svg viewBox="0 0 300 300">
             <defs>
                 <filter id="stone-texture" x="0%" y="0%" width="100%" height="100%">
@@ -83,17 +88,9 @@
                     <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.15 0" in="noise" result="coloredNoise" />
                     <feComposite operator="in" in="coloredNoise" in2="SourceGraphic" result="textured" />
                     <feBlend mode="multiply" in="textured" in2="SourceGraphic" />
-                    <!-- Drop shadow for the smooth rounded edge look -->
                     <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity="0.8"/>
                 </filter>
-                <filter id="ink-blot" x="-10%" y="-10%" width="120%" height="120%">
-                    <feTurbulence type="fractalNoise" baseFrequency="0.4" numOctaves="3" result="noise"/>
-                    <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
-                </filter>
             </defs>
-
-            <!-- THE VOID CENTER -->
-            <circle cx="150" cy="150" r="52.5" fill="#000" filter="url(#ink-blot)"/>
 
             <!-- Heavy stone arc border -->
             <circle cx="150" cy="150" r="138.75" fill="none" stroke="#2a282f" stroke-width="22.5" filter="url(#stone-texture)" />
@@ -102,10 +99,9 @@
             <circle cx="150" cy="150" r="127.5" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="2" />
             <circle cx="150" cy="150" r="150" fill="none" stroke="rgba(0,0,0,0.5)" stroke-width="2" />
 
-            <!-- Small circular notch markers (organic clock ticks) -->
+            <!-- Small circular notch markers (12 clock ticks) -->
             <g fill="#1a181f" opacity="0.8">
-                <!-- Generate dots using a dashed stroke on a circle -->
-                <circle cx="150" cy="150" r="138.75" fill="none" stroke="#111" stroke-width="22.5" stroke-dasharray="2 18.5" />
+                <circle cx="150" cy="150" r="138.75" fill="none" stroke="#111" stroke-width="22.5" stroke-dasharray="4 68.64" />
             </g>
 
             <!-- Alignment Gems (N, E, S, W) -->
